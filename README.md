@@ -8,7 +8,50 @@ Self-hosted admin for Quill. The pages are `@quillsql/admin`: dashboards at `/`,
 
 - Node.js 24.14.1 or newer, and npm 11.11.0 or newer
 - The Quill metadata server at `http://localhost:8080`. `app/api/quill/route.ts` sends every metadata request there.
-- A Snowflake warehouse
+- A Snowflake warehouse. To use another database, change the adapter in `app/api/quill/route.ts`. [Database engines](#database-engines) lists each one.
+
+## Dependencies
+
+`npm install` installs the app and `snowflake-sdk`. `app/api/quill/route.ts` imports the Snowflake adapter and passes `DATABASE_URL` to it:
+
+```ts
+import { snowflake } from '@quillsql/node/snowflake';
+
+const quill = new Quill({
+  privateKey,
+  adapter: snowflake(databaseConnectionString),
+});
+```
+
+For another engine, install that engine's package, replace the import, and call the new function with `databaseConnectionString` in the same place.
+
+### Database engines
+
+| Engine | Install | Adapter |
+| --- | --- | --- |
+| PostgreSQL | `npm install pg` | `import { postgres } from '@quillsql/node/postgres'` |
+| Redshift | `npm install pg` | `import { redshift } from '@quillsql/node/redshift'` |
+| Snowflake | `npm install snowflake-sdk` | `import { snowflake } from '@quillsql/node/snowflake'` |
+| MySQL | `npm install mysql2` | `import { mysql } from '@quillsql/node/mysql'` |
+| SQL Server | `npm install mssql` | `import { mssql } from '@quillsql/node/mssql'` |
+| ClickHouse | `npm install @clickhouse/client` | `import { clickhouse } from '@quillsql/node/clickhouse'` |
+| Databricks | `npm install @databricks/sql` | `import { databricks } from '@quillsql/node/databricks'` |
+| BigQuery | `npm install @google-cloud/bigquery` | `import { bigquery } from '@quillsql/node/bigquery'` |
+
+Each function takes `DATABASE_URL`. PostgreSQL and Redshift both use the `pg` package.
+
+| Engine | `DATABASE_URL` |
+| --- | --- |
+| PostgreSQL | `postgresql://user:password@host:5432/database` |
+| Redshift | `redshift://user:password@host:5439/database` |
+| Snowflake | `snowflake://user:password@account/database/warehouse` |
+| MySQL | `mysql://user:password@host:3306/database` |
+| SQL Server | `mssql://user:password@host:1433/database` |
+| ClickHouse | `http://user:password@host:8123` |
+| Databricks | `https://:token@host/sql/1.0/warehouses/<id>?catalog=<catalog>` |
+| BigQuery | `<dataset>{<service-account-json>}` |
+
+Percent-encode any reserved characters in the username, password, or token. `account` in a Snowflake URL is the account hostname. In a Databricks URL the password is the access token and the path is the warehouse HTTP path. A BigQuery value is the dataset name immediately followed by the service account JSON.
 
 ## Setup
 
@@ -49,4 +92,4 @@ Snowflake URL, parsed as account, username, password, database, and warehouse:
 snowflake://user:password@account/database/warehouse
 ```
 
-`account` is the Snowflake account hostname. Percent-encode any reserved characters in the username or password. `/api/quill` passes this string to the Snowflake adapter in `@quillsql/node`.
+`account` is the Snowflake account hostname. Percent-encode any reserved characters in the username or password. `/api/quill` passes this string to `snowflake()` from `@quillsql/node/snowflake`. For another engine, use that engine's string from [Database engines](#database-engines) and change the adapter import in `app/api/quill/route.ts`.
