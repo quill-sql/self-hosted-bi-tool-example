@@ -19,8 +19,6 @@ export async function POST(request: Request) {
   const quill = new Quill({
     privateKey,
     adapter: postgres(databaseConnectionString),
-    metadataServerURL:
-      'http://localhost:8080'
   });
 
   const body = await request.json();
