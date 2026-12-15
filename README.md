@@ -100,9 +100,7 @@ A token under **Public keys** is client-scoped. It authorizes that environment a
 
 The id of the environment this admin opens. On the `quill login` approval page, that id is the public key printed beside the organization token. In the admin UI it is **General → Public key** on the environment.
 
-To open at the organization, use the organization id instead (**Authentication tokens → Organization tokens → Copy organization ID**). The metadata server resolves that id to the organization's environments.
-
-The public key in the token-created dialog is the token's Ed25519 key. It verifies client tokens. `QUILL_PUBLIC_KEY` is the environment id or the organization id.
+To allow admin access to all quill environments, use the organization id instead (**Authentication tokens → Organization tokens → Copy organization ID**). The metadata server resolves that id to the organization's environments.
 
 ### `DATABASE_URL`
 
